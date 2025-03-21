@@ -26,6 +26,12 @@ class UI {
             <button id="restart-btn">PLAY AGAIN</button>
         `;
         document.querySelector('.game-container').appendChild(this.gameOverScreen);
+        
+        // Create achievement notification
+        this.createAchievementNotification();
+        
+        // Create tutorial overlay styles
+        this.createTutorialStyles();
     }
     
     createLivesDisplay() {
@@ -143,6 +149,102 @@ class UI {
         });
     }
     
+    createAchievementNotification() {
+        this.achievementElement = document.createElement('div');
+        this.achievementElement.className = 'achievement-notification';
+        this.achievementElement.style.display = 'none';
+        document.body.appendChild(this.achievementElement);
+    }
+    
+    createTutorialStyles() {
+        // Add tutorial CSS styles
+        const style = document.createElement('style');
+        style.textContent = `
+            .tutorial-overlay {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: rgba(0, 0, 0, 0.7);
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                z-index: 100;
+                pointer-events: auto;
+            }
+            
+            .tutorial-message {
+                background-color: rgba(0, 0, 0, 0.8);
+                border: 2px solid #0071ff;
+                border-radius: 10px;
+                padding: 20px;
+                max-width: 80%;
+                text-align: center;
+                box-shadow: 0 0 20px rgba(0, 113, 255, 0.5);
+            }
+            
+            .tutorial-message h3 {
+                color: #ff3e9d;
+                margin-bottom: 15px;
+                font-size: 1.5rem;
+            }
+            
+            .tutorial-message p {
+                color: white;
+                margin-bottom: 10px;
+                font-size: 1.1rem;
+            }
+            
+            .tutorial-skip-btn {
+                margin-top: 20px;
+                background: rgba(255, 62, 157, 0.3);
+                border: 1px solid #ff3e9d;
+                color: white;
+                padding: 8px 15px;
+                border-radius: 20px;
+                cursor: pointer;
+            }
+            
+            .tutorial-skip-btn:hover {
+                background: rgba(255, 62, 157, 0.5);
+            }
+            
+            .achievement-notification {
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: linear-gradient(45deg, #ff3e9d, #0071ff);
+                border-radius: 10px;
+                padding: 15px;
+                color: white;
+                box-shadow: 0 0 15px rgba(0, 113, 255, 0.7);
+                z-index: 1000;
+                transition: transform 0.3s, opacity 0.3s;
+                transform: translateX(120%);
+                opacity: 0;
+            }
+            
+            .achievement-notification.visible {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            
+            .achievement-notification h3 {
+                margin: 0 0 5px 0;
+                font-size: 1.2rem;
+            }
+            
+            .achievement-notification p {
+                margin: 0;
+                font-size: 0.9rem;
+                opacity: 0.9;
+            }
+        `;
+        document.head.appendChild(style);
+    }
+    
     updateScore(score) {
         this.scoreElement.textContent = score;
     }
@@ -185,6 +287,29 @@ class UI {
         document.getElementById('restart-btn').addEventListener('click', () => {
             location.reload();
         });
+    }
+    
+    showAchievement(achievement) {
+        // Update the achievement notification content
+        this.achievementElement.innerHTML = `
+            <h3>Achievement Unlocked!</h3>
+            <p><strong>${achievement.name}</strong></p>
+            <p>${achievement.description}</p>
+        `;
+        
+        // Show the notification
+        this.achievementElement.style.display = 'block';
+        setTimeout(() => {
+            this.achievementElement.classList.add('visible');
+        }, 50);
+        
+        // Hide after a delay
+        setTimeout(() => {
+            this.achievementElement.classList.remove('visible');
+            setTimeout(() => {
+                this.achievementElement.style.display = 'none';
+            }, 300);
+        }, 4000);
     }
 }
 

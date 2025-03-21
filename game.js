@@ -5,7 +5,8 @@ import { UI } from './ui.js';
 import { GameUtils } from './gameUtils.js';
 
 class ClusterflockGame {
-    constructor() {
+    constructor(controller) {
+        this.controller = controller;
         this.canvas = document.getElementById('game-canvas');
         this.ctx = this.canvas.getContext('2d');
         
@@ -47,6 +48,8 @@ class ClusterflockGame {
         this.lastEggSpawn = 0;
         this.lastObstacleSpawn = 0;
         this.lastPowerUpSpawn = 0;
+        this.lastPosition = { x: this.motherBird.x, y: this.motherBird.y };
+        this.obstacleSpawnCount = 0;
         
         this.animate(0);
     }
@@ -88,8 +91,22 @@ class ClusterflockGame {
             if (!this.gameActive || !this.motherBird.isDragging) return;
             
             const rect = this.canvas.getBoundingClientRect();
-            this.motherBird.x = e.clientX - rect.left;
-            this.motherBird.y = e.clientY - rect.top;
+            const newX = e.clientX - rect.left;
+            const newY = e.clientY - rect.top;
+            
+            // Calculate distance moved for tutorial
+            const dx = this.motherBird.x - this.lastPosition.x;
+            const dy = this.motherBird.y - this.lastPosition.y;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+            
+            this.motherBird.x = newX;
+            this.motherBird.y = newY;
+            
+            if (this.controller) {
+                this.controller.notify('move', { distance });
+            }
+            
+            this.lastPosition = { x: this.motherBird.x, y: this.motherBird.y };
         });
         
         this.canvas.addEventListener('mouseup', () => {
@@ -275,6 +292,11 @@ class ClusterflockGame {
     
     spawnObstacle() {
         this.obstacles.push(GameUtils.spawnObstacle(this.canvas));
+        this.obstacleSpawnCount++;
+        
+        if (this.controller) {
+            this.controller.notify('obstacle_spawned', { count: this.obstacleSpawnCount });
+        }
     }
     
     spawnPowerUp() {
@@ -287,6 +309,10 @@ class ClusterflockGame {
         
         this.activePowerUps[type] = { active: true, endTime };
         this.ui.showPowerUpIndicator(type);
+        
+        if (this.controller) {
+            this.controller.notify('powerup_collected', { type });
+        }
     }
     
     updatePowerUps(currentTime) {
@@ -302,6 +328,11 @@ class ClusterflockGame {
         this.score += GAME_CONFIG.pointsPerEgg;
         this.ui.updateScore(this.score);
         
+        if (this.controller) {
+            this.controller.notify('egg_collected');
+            this.controller.notify('score_updated', { score: this.score });
+        }
+        
         // Add new birds
         for (let i = 0; i < GAME_CONFIG.birdsPerEgg; i++) {
             this.addFollowBird();
@@ -316,6 +347,10 @@ class ClusterflockGame {
     levelUp() {
         this.level++;
         this.ui.updateLevel(this.level);
+        
+        if (this.controller) {
+            this.controller.notify('level_up', { level: this.level });
+        }
     }
     
     addFollowBird() {
@@ -337,6 +372,10 @@ class ClusterflockGame {
         ));
         
         this.ui.updateBirdCount(this.followBirds.length + 1);
+        
+        if (this.controller) {
+            this.controller.notify('birds_updated', { count: this.followBirds.length + 1 });
+        }
     }
     
     draw() {
@@ -541,7 +580,4 @@ class ClusterflockGame {
     }
 }
 
-// Start the game
-document.addEventListener('DOMContentLoaded', () => {
-    new ClusterflockGame();
-});
+export { ClusterflockGame };
