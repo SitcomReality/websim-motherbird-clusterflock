@@ -107,9 +107,9 @@ class UI {
         document.head.appendChild(style);
         
         // Create flash screen for damage indication
-        this.flashScreen = document.createElement('div');
-        this.flashScreen.className = 'flash-screen';
-        document.querySelector('.game-container').appendChild(this.flashScreen);
+        this.flashScreenElement = document.createElement('div');
+        this.flashScreenElement.className = 'flash-screen';
+        document.querySelector('.game-container').appendChild(this.flashScreenElement);
         
         // Create game over screen
         this.gameOverScreen = document.createElement('div');
@@ -132,9 +132,9 @@ class UI {
             // Add icon or text based on type
             let iconText = '';
             switch(type) {
-                case 'shield': iconText = '🛡️'; break;
-                case 'speed': iconText = '⚡'; break;
-                case 'magnet': iconText = '🧲'; break;
+                case 'shield': iconText = ''; break;
+                case 'speed': iconText = ''; break;
+                case 'magnet': iconText = ''; break;
             }
             
             indicator.textContent = iconText;
@@ -172,9 +172,9 @@ class UI {
     }
     
     flashScreen() {
-        this.flashScreen.style.opacity = 0.7;
+        this.flashScreenElement.style.opacity = 0.7;
         setTimeout(() => {
-            this.flashScreen.style.opacity = 0;
+            this.flashScreenElement.style.opacity = 0;
         }, 200);
     }
     
