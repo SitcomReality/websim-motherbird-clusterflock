@@ -11,6 +11,21 @@ class UI {
         
         // Create power-up indicators
         this.createPowerUpIndicators();
+        
+        // Create flash screen for damage indication
+        this.flashScreenElement = document.createElement('div');
+        this.flashScreenElement.className = 'flash-screen';
+        document.querySelector('.game-container').appendChild(this.flashScreenElement);
+        
+        // Create game over screen
+        this.gameOverScreen = document.createElement('div');
+        this.gameOverScreen.className = 'game-over';
+        this.gameOverScreen.innerHTML = `
+            <h2>GAME OVER</h2>
+            <p>Final Score: <span id="final-score">0</span></p>
+            <button id="restart-btn">PLAY AGAIN</button>
+        `;
+        document.querySelector('.game-container').appendChild(this.gameOverScreen);
     }
     
     createLivesDisplay() {
@@ -105,21 +120,6 @@ class UI {
             }
         `;
         document.head.appendChild(style);
-        
-        // Create flash screen for damage indication
-        this.flashScreenElement = document.createElement('div');
-        this.flashScreenElement.className = 'flash-screen';
-        document.querySelector('.game-container').appendChild(this.flashScreenElement);
-        
-        // Create game over screen
-        this.gameOverScreen = document.createElement('div');
-        this.gameOverScreen.className = 'game-over';
-        this.gameOverScreen.innerHTML = `
-            <h2>GAME OVER</h2>
-            <p>Final Score: <span id="final-score">0</span></p>
-            <button id="restart-btn">PLAY AGAIN</button>
-        `;
-        document.querySelector('.game-container').appendChild(this.gameOverScreen);
         
         // Create power-up indicators
         this.powerUpIndicators = {};

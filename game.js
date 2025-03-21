@@ -2,6 +2,7 @@ import { GAME_CONFIG } from './config.js';
 import { Bird, MotherBird, FollowBird } from './birds.js';
 import { GameObject, Egg, Obstacle, PowerUp } from './gameObjects.js';
 import { UI } from './ui.js';
+import { GameUtils } from './gameUtils.js';
 
 class ClusterflockGame {
     constructor() {
@@ -268,17 +269,16 @@ class ClusterflockGame {
         this.ui.showGameOver(this.score);
     }
     
+    spawnEgg() {
+        this.eggs.push(GameUtils.spawnEgg(this.canvas));
+    }
+    
+    spawnObstacle() {
+        this.obstacles.push(GameUtils.spawnObstacle(this.canvas));
+    }
+    
     spawnPowerUp() {
-        const margin = 50;
-        const type = GAME_CONFIG.powerUpTypes[Math.floor(Math.random() * GAME_CONFIG.powerUpTypes.length)];
-        
-        this.powerUps.push(new PowerUp(
-            margin + Math.random() * (this.canvas.width - margin * 2),
-            margin + Math.random() * (this.canvas.height - margin * 2),
-            20,
-            GAME_CONFIG.powerUpColor,
-            type
-        ));
+        this.powerUps.push(GameUtils.spawnPowerUp(this.canvas));
     }
     
     activatePowerUp(type) {
@@ -337,65 +337,6 @@ class ClusterflockGame {
         ));
         
         this.ui.updateBirdCount(this.followBirds.length + 1);
-    }
-    
-    spawnEgg() {
-        const margin = 50;
-        this.eggs.push(new Egg(
-            margin + Math.random() * (this.canvas.width - margin * 2),
-            margin + Math.random() * (this.canvas.height - margin * 2),
-            15,
-            GAME_CONFIG.eggColor,
-            0
-        ));
-    }
-    
-    spawnObstacle() {
-        const size = 30 + Math.random() * 40;
-        const margin = size;
-        let x, y;
-        
-        // Choose a side to spawn from
-        const side = Math.floor(Math.random() * 4);
-        
-        switch (side) {
-            case 0: // Top
-                x = Math.random() * this.canvas.width;
-                y = -size;
-                break;
-            case 1: // Right
-                x = this.canvas.width + size;
-                y = Math.random() * this.canvas.height;
-                break;
-            case 2: // Bottom
-                x = Math.random() * this.canvas.width;
-                y = this.canvas.height + size;
-                break;
-            case 3: // Left
-                x = -size;
-                y = Math.random() * this.canvas.height;
-                break;
-        }
-        
-        // Create velocity towards the center with some randomness
-        const centerX = this.canvas.width / 2;
-        const centerY = this.canvas.height / 2;
-        
-        const angle = Math.atan2(centerY - y, centerX - x);
-        const speed = 1 + Math.random();
-        
-        this.obstacles.push(new Obstacle(
-            x,
-            y,
-            size,
-            GAME_CONFIG.obstacleColor,
-            {
-                x: Math.cos(angle) * speed,
-                y: Math.sin(angle) * speed
-            },
-            0,
-            (Math.random() - 0.5) * 0.1
-        ));
     }
     
     draw() {
