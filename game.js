@@ -363,12 +363,7 @@ class ClusterflockGame {
             this.motherBird.x + Math.cos(angle) * distance,
             this.motherBird.y + Math.sin(angle) * distance,
             GAME_CONFIG.followBirdSize,
-            GAME_CONFIG.followBirdColor,
-            {
-                distance: 30 + Math.random() * 50,
-                angle: Math.random() * Math.PI * 2
-            },
-            { x: 0, y: 0 }
+            GAME_CONFIG.followBirdColor
         ));
         
         this.ui.updateBirdCount(this.followBirds.length + 1);
