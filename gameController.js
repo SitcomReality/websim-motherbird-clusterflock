@@ -1,3 +1,8 @@
+import { ClusterflockGame } from './game.js';
+import { TutorialSystem } from './tutorial.js';
+import { AchievementSystem } from './achievements.js';
+import { GAME_CONFIG } from './config.js';
+
 export class GameController {
     constructor() {
         this.achievements = null;
@@ -44,4 +49,3 @@ export class GameController {
         }
     }
 }
-
